@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Love Story</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --cream: #fffaf5;
+            --soft-rose: #f9d8d6;
+            --dark-rose: #8a5a5f;
+            --gold: #d4af37;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--cream);
+            color: var(--dark-rose);
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .brand-font {
+            font-family: 'Dancing Script', cursive;
+            font-weight: 700;
+        }
+
+        .bg-flowers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+            background-color: var(--cream);
+            pointer-events: none;
+        }
+
+        .flower-petal {
+            position: absolute;
+            background-color: transparent;
+            opacity: 0.3;
+            animation: floatDown linear infinite;
+        }
+
+        @keyframes floatDown {
+            0% { transform: translateY(-10vh) rotate(-15deg); opacity: 0; }
+            10% { opacity: 0.4; }
+            50% { transform: translateY(50vh) rotate(15deg); }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(110vh) rotate(-15deg); opacity: 0; }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .heart-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 2rem;
+            animation: softPulse 3s infinite ease-in-out;
+            cursor: pointer; /* Used as our secret admin trigger */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes softPulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            color: var(--gold);
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            text-shadow: 1px 1px 4px rgba(212, 175, 55, 0.15);
+        }
+
+        .hero p.quote {
+            font-size: 1.5rem;
+            color: var(--dark-rose);
+            max-width: 600px;
+            opacity: 0.9;
+        }
+
+        .timer-section {
+            text-align: center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .timer-section h2 {
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 2rem;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .time-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(249, 216, 214, 0.2);
+            padding: 1.5rem;
+            border-radius: 20px;
+            min-width: 100px;
+        }
+
+        .time-box span {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-rose);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .time-box p {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--dark-rose);
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .gallery-container {
+            padding: 2rem 1rem 8rem;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5rem 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .photo-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            position: relative;
+        }
+
+        .photo-card-heading {
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 10px 30px rgba(138, 90, 95, 0.15);
+            transform: translateZ(0);
+            display: flex;
+            position: relative;
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 30px;
+            transition: transform 1s ease;
+        }
+
+        .photo-card:hover .img-wrapper img {
+            transform: scale(1.02);
+        }
+
+        .photo-caption {
+            font-size: 1.2rem;
+            color: var(--dark-rose);
+            line-height: 1.5;
+            max-width: 90%;
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gold);
+            font-size: 2rem;
+        }
+
+        /* --- Admin UI Styles --- */
+        .admin-controls {
+            display: none; /* Hidden by default */
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+        }
+
+        .admin-controls.active {
+            display: flex;
+            gap: 1rem;
+            flex-direction: column;
+        }
+
+        .btn {
+            background-color: var(--gold);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover { transform: translateY(-2px); }
+        .btn-outline { background-color: transparent; border: 2px solid var(--gold); color: var(--gold); }
+        
+        .card-edit-btn {
+            display: none; /* Hidden by default */
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50px;
+            padding: 5px 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            color: var(--dark-rose);
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .admin-active .card-edit-btn {  display: block; }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background: var(--cream);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%; max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal.active { display: block; }
+        
+        .modal h2 { font-family: 'Dancing Script', cursive; color: var(--gold); font-size: 2.5rem; margin-bottom: 1.5rem; text-align: center;}
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-group input[type="text"], .form-group textarea {
+            width: 100%; padding: 0.8rem; border: 1px solid var(--soft-rose); border-radius: 10px;
+            font-family: 'Quicksand', sans-serif; font-size: 1rem; color: var(--dark-rose); background: white;
+        }
+        .form-group input[type="file"] { width: 100%; padding: 0.8rem 0; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+
+        .loader {
+            text-align: center; padding: 3rem; color: var(--gold); font-style: italic; display: none;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3.5rem; }
+            .hero p.quote { font-size: 1.3rem; }
+            .photo-grid { grid-template-columns: 1fr; gap: 4rem; padding: 0 1rem; }
+            .timer-section h2 { font-size: 1.8rem; }
+            .time-box { min-width: 80px; padding: 1rem; }
+            .time-box span { font-size: 2rem; }
+        }
+    </style>
+</head>
+
+<body id="body">
+    <div class="bg-flowers" id="bg-flowers"></div>
+
+    <section class="hero reveal">
+        <!-- Clicking heart 5 times enables admin mode -->
+        <svg class="heart-icon" id="secret-trigger" viewBox="0 0 24 24" fill="none">
+            <path opacity="0.8" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="var(--soft-rose)" />
+        </svg>
+
+        <h1 class="brand-font">Mohammed & Husaina</h1>
+        <p class="quote">"You are my today, and all of my tomorrows."</p>
+    </section>
+
+    <!-- Timer Section -->
+    <section class="timer-section reveal">
+        <h2 class="brand-font">Our Forever Started On</h2>
+        <div class="counter">
+            <div class="time-box"><span id="days">0</span><p>Days</p></div>
+            <div class="time-box"><span id="hours">0</span><p>Hours</p></div>
+            <div class="time-box"><span id="minutes">0</span><p>Mins</p></div>
+        </div>
+    </section>
+
+    <!-- Photo Gallery Container -->
+    <section class="gallery-container">
+        <div id="loading" class="loader">Loading our memories...</div>
+        <div class="photo-grid" id="photo-grid">
+            <!-- Cards will be injected here via Javascript -->
+        </div>
+    </section>
+
+    <footer class="brand-font reveal">Forever & Always</footer>
+
+    <!-- Admin Floating Button -->
+    <div class="admin-controls" id="admin-controls">
+        <button class="btn btn-outline" id="btn-logout">Lock</button>
+        <button class="btn" id="btn-add-memory">+ Add Memory</button>
+    </div>
+
+    <!-- Memory Modal (Upload / Edit) -->
+    <div class="modal-overlay" id="memory-modal-overlay">
+        <div class="modal" id="memory-modal">
+            <h2 id="modal-title">Add New Memory</h2>
+            
+            <div class="form-group" id="file-group">
+                <label>Choose Picture</label>
+                <input type="file" id="memory-file" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label>Title (Optional)</label>
+                <input type="text" id="memory-title" placeholder="E.g. Our First Date">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="memory-desc" rows="3" placeholder="Write something sweet..."></textarea>
+            </div>
+
+            <!-- Hidden field for edits -->
+            <input type="hidden" id="memory-id">
+
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="btn-cancel">Cancel</button>
+                <button class="btn" id="btn-save">Save Memory</button>
+            </div>
+            <p id="modal-status" style="font-size: 0.8rem; text-align: right; margin-top: 10px; color: var(--gold);"></p>
+        </div>
+    </div>
+
+
+    <script>
+        // ==========================================
+        // CONFIGURATION: SUPABASE CREDENTIALS
+        // Replace these with your actual Supabase keys
+        // !! IMPORTANT !!
+        // ==========================================
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL_HERE';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';
+        
+        // This is the secret password used to unlock the edit mode
+        const SECRET_PASSCODE = 'husaina123'; // Change this!
+
+        // Initialize Supabase if keys exist
+        let supabase = null;
+        if (SUPABASE_URL !== 'YOUR_SUPABASE_URL_HERE') {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        // ==========================================
+        // 1. ADMIN MODE AUTHENTICATION
+        // ==========================================
+        let isAdmin = false;
+        let tapCount = 0;
+        let tapTimer = null;
+
+        document.getElementById('secret-trigger').addEventListener('click', () => {
+            tapCount++;
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(() => { tapCount = 0; }, 1500); // reset if not fast enough
+
+            // Tap 5 times on the heart to trigger admin login
+            if (tapCount >= 5) {
+                tapCount = 0;
+                if (!isAdmin) promptAdmin();
+            }
+        });
+
+        function promptAdmin() {
+            if(!supabase) {
+                alert("Please add your Supabase URL & Key to index.html first!");
+                return;
+            }
+            const pass = prompt("Enter the secret passcode to unlock Edit Mode:");
+            if (pass === SECRET_PASSCODE) {
+                isAdmin = true;
+                document.getElementById('admin-controls').classList.add('active');
+                document.getElementById('body').classList.add('admin-active');
+                alert("Unlocked!");
+            } else if(pass != null) {
+                alert("Incorrect passcode!");
+            }
+        }
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            isAdmin = false;
+            document.getElementById('admin-controls').classList.remove('active');
+            document.getElementById('body').classList.remove('admin-active');
+        });
+
+        // ==========================================
+        // 2. FETCH AND DISPLAY MEMORIES
+        // ==========================================
+        async function fetchMemories() {
+            if(!supabase) {
+                document.getElementById('loading').innerHTML = "Waiting for Supabase connection...<br><span style='font-size:0.9rem'>Change YOUR_SUPABASE_URL inside the index.html file.</span>";
+                document.getElementById('loading').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('photo-grid').innerHTML = '';
+
+            const { data, error } = await supabase
+                .from('memories')
+                .select('*')
+                .order('created_at', { ascending: true });
+
+            document.getElementById('loading').style.display = 'none';
+
+            if (error) {
+                console.error("Error fetching memories:", error);
+                document.getElementById('photo-grid').innerHTML = `<p>Error loading memories. Check console.</p>`;
+                return;
+            }
+
+            const grid = document.getElementById('photo-grid');
+            
+            data.forEach((memory, index) => {
+                // Apply a slight delay to alternating items for the scroll reveal effect
+                const delayStr = (index % 2 !== 0) ? 'style="transition-delay: 0.1s;"' : '';
+                
+                const card = document.createElement('div');
+                card.className = 'photo-card reveal visible'; // Force visible since they load async
+                card.innerHTML = `
+                    <button class="card-edit-btn" onclick="openEditModal('${memory.id}', '${escapeHtml(memory.title)}', '${escapeHtml(memory.description)}')">Edit</button>
+                    ${memory.title ? `<h3 class="photo-card-heading brand-font">${escapeHtml(memory.title)}</h3>` : ''}
+                    <div class="img-wrapper">
+                        <img src="${memory.image_url}" alt="Memory">
+                    </div>
+                    <p class="photo-caption">${escapeHtml(memory.description)}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function escapeHtml(unsafe) {
+            if(!unsafe) return "";
+            return unsafe
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;");
+        }
+
+        // ==========================================
+        // 3. UPLOAD & EDIT LOGIC
+        // ==========================================
+        const modalOverlay = document.getElementById('memory-modal-overlay');
+        const modalStatus = document.getElementById('modal-status');
+        
+        let isEditMode = false;
+
+        document.getElementById('btn-add-memory').addEventListener('click', () => {
+            isEditMode = false;
+            document.getElementById('modal-title').innerText = "Add New Memory";
+            document.getElementById('file-group').style.display = "block"; // Show file input
+            
+            document.getElementById('memory-title').value = '';
+            document.getElementById('memory-desc').value = '';
+            document.getElementById('memory-file').value = '';
+            document.getElementById('memory-id').value = '';
+            modalStatus.innerText = '';
+            
+            modalOverlay.style.display = 'flex';
+        });
+
+        window.openEditModal = function(id, title, desc) {
+            isEditMode = true;
+            document.getElementById('modal-title').innerText = "Edit Memory";
+            document.getElementById('file-group').style.display = "none"; // Hide file input during edit
+            
+            document.getElementById('memory-id').value = id;
+            document.getElementById('memory-title').value = title;
+            document.getElementById('memory-desc').value = desc;
+            modalStatus.innerText = '';
+
+            modalOverlay.style.display = 'flex';
+        }
+
+        document.getElementById('btn-cancel').addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+        });
+
+        document.getElementById('btn-save').addEventListener('click', async () => {
+            const title = document.getElementById('memory-title').value;
+            const desc = document.getElementById('memory-desc').value;
+            const fileInput = document.getElementById('memory-file');
+            
+            modalStatus.innerText = "Saving... please wait.";
+
+            if (isEditMode) {
+                // Update Existing
+                const id = document.getElementById('memory-id').value;
+                const { error } = await supabase
+                    .from('memories')
+                    .update({ title: title, description: desc })
+                    .eq('id', id);
+
+                if (error) {
+                    modalStatus.innerText = "Error: " + error.message;
+                } else {
+                    modalOverlay.style.display = 'none';
+                    fetchMemories(); // Refresh
+                }
+
+            } else {
+                // Add New (Requires Upload)
+                if (fileInput.files.length === 0) {
+                    modalStatus.innerText = "Please select an image!";
+                    return;
+                }
+                const file = fileInput.files[0];
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
+                const filePath = `memories/${fileName}`;
+
+                // 1. Upload to Storage
+                modalStatus.innerText = "Uploading image...";
+                const { error: uploadError } = await supabase.storage
+                    .from('images')
+                    .upload(filePath, file);
+
+                if (uploadError) {
+                    modalStatus.innerText = "Upload failed: " + uploadError.message;
+                    return;
+                }
+
+                // 2. Get Public URL
+                const { data: { publicUrl } } = supabase.storage
+                    .from('images')
+                    .getPublicUrl(filePath);
+
+                // 3. Insert into Database
+                modalStatus.innerText = "Saving data...";
+                const { error: dbError } = await supabase
+                    .from('memories')
+                    .insert([{
+                        title: title,
+                        description: desc,
+                        image_url: publicUrl
+                    }]);
+
+                if (dbError) {
+                    modalStatus.innerText = "Save failed: " + dbError.message;
+                } else {
+                    modalOverlay.style.display = 'none';
+                    fetchMemories(); // Refresh
+                }
+            }
+        });
+
+
+        // ==========================================
+        // 4. ANIMATIONS & TIMER 
+        // ==========================================
+        function initAnimations() {
+            const bgContainer = document.getElementById('bg-flowers');
+            const petalCount = 20;
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('flower-petal');
+                petal.innerHTML = `<svg viewBox="0 0 24 24" fill="#ff4d4d" style="width:100%; height:100%;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                const size = Math.random() * 15 + 15; 
+                const leftPos = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 15 + 20; 
+
+                petal.style.width = size + 'px';
+                petal.style.height = size + 'px';
+                petal.style.left = leftPos + 'vw';
+                petal.style.animationDelay = '-' + delay + 's';
+                petal.style.animationDuration = duration + 's';
+                bgContainer.appendChild(petal);
+            }
+
+            const startDate = new Date('2025-12-23T00:00:00');
+            function updateTimer() {
+                const now = new Date();
+                let timeDiff = now.getTime() - startDate.getTime();
+                if (timeDiff < 0) timeDiff = 0;
+                const msInDay = 1000 * 60 * 60 * 24;
+                const msInHour = 1000 * 60 * 60;
+                const msInMinute = 1000 * 60;
+                document.getElementById('days').textContent = Math.floor(timeDiff / msInDay);
+                document.getElementById('hours').textContent = Math.floor((timeDiff % msInDay) / msInHour);
+                document.getElementById('minutes').textContent = Math.floor((timeDiff % msInHour) / msInMinute);
+            }
+            updateTimer();
+            setInterval(updateTimer, 60000);
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            initAnimations();
+            fetchMemories();
+        });
+    </script>
+</body>
+</html>
